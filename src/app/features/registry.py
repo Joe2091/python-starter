@@ -6,4 +6,8 @@ To remove one, delete both lines. Migrations also find tables through this file.
 
 from fastapi import APIRouter
 
-ROUTERS: list[APIRouter] = []
+from app.features.items.router import router as items_router
+
+ROUTERS: list[APIRouter] = [
+    items_router,
+]
