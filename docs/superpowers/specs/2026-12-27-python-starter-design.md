@@ -55,6 +55,7 @@ abstraction without a use in the example feature.
 
 ## Builder's calls
 
-FastAPI, SQLAlchemy 2 (async), Alembic, pydantic-settings, uv, Ruff, mypy,
-pytest. The importable package stays `app` in every project; the rename command
+FastAPI, SQLAlchemy 2 (synchronous: one driver per database, no event-loop
+pitfalls, plain tests; FastAPI runs the routes in a thread pool), Alembic,
+pydantic-settings, uv, Ruff, mypy, pytest. The importable package stays `app` in every project; the rename command
 changes the project name and description, so imports never need rewriting.
