@@ -21,6 +21,23 @@ build-backend = "uv_build"
 [tool.uv.build-backend]
 module-name = "app"
 
+[tool.alembic]
+script_location = "%(here)s/migrations"
+file_template = "%%(year)d_%%(month).2d_%%(day).2d_%%(rev)s_%%(slug)s"
+
+# Tidy each new migration, so that it passes `make check` as generated.
+[[tool.alembic.post_write_hooks]]
+name = "lint"
+type = "module"
+module = "ruff"
+options = "check --fix REVISION_SCRIPT_FILENAME"
+
+[[tool.alembic.post_write_hooks]]
+name = "format"
+type = "module"
+module = "ruff"
+options = "format REVISION_SCRIPT_FILENAME"
+
 [tool.ruff]
 line-length = 88
 
@@ -42,10 +59,13 @@ select = [
 [tool.mypy]
 strict = true
 plugins = ["pydantic.mypy"]
-files = ["src", "tests"]
+files = ["src", "tests", "migrations", "scripts"]
+mypy_path = ["src", "."]
+explicit_package_bases = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."] # lets tests import from scripts/
 addopts = ["--import-mode=importlib"]
 filterwarnings = ["error"]
 
