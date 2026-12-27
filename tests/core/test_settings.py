@@ -7,10 +7,12 @@ from app.core.settings import Settings
 
 
 @pytest.fixture(autouse=True)
-def clean_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    """Start each test with no app variables set and no `.env` in reach."""
-    for name in Settings.model_fields:
-        monkeypatch.delenv(name.upper(), raising=False)
+def clean_environment(
+    environment: None, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Undo the shared test settings, and keep your own `.env` out of reach."""
+    for name in ["APP_NAME", "LOG_LEVEL", "DATABASE_URL", "CORS_ORIGINS"]:
+        monkeypatch.delenv(name, raising=False)
     monkeypatch.chdir(tmp_path)
 
 

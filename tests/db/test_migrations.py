@@ -2,7 +2,6 @@
 
 from pathlib import Path
 
-import pytest
 from alembic import command
 from alembic.config import Config
 from sqlalchemy import inspect
@@ -14,10 +13,7 @@ from app.db.session import build_engine
 PROJECT_ROOT = Path(__file__).parents[2]
 
 
-def test_migrations_match_the_models(
-    settings: Settings, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setenv("DATABASE_URL", settings.database_url)
+def test_migrations_match_the_models(settings: Settings) -> None:
     config = Config(toml_file=PROJECT_ROOT / "pyproject.toml")
 
     command.upgrade(config, "head")

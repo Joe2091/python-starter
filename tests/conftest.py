@@ -13,20 +13,25 @@ from app.db.base import Base
 from app.main import create_app
 
 
-@pytest.fixture
-def settings(tmp_path: Path) -> Settings:
-    """Settings for tests: ignores your `.env` and uses a throwaway database.
+@pytest.fixture(autouse=True)
+def environment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The settings every test runs with. They win over your own `.env`.
 
-    Set TEST_DATABASE_URL to run the same tests against another database. Its
-    tables are dropped afterwards, so never point it at one you care about.
+    Add a line here for each setting that has no default.
     """
+    monkeypatch.setenv("APP_NAME", "test-app")
+    monkeypatch.setenv("CORS_ORIGINS", '["https://frontend.example"]')
+
+    # Set TEST_DATABASE_URL to run the same tests against another database. Its
+    # tables are dropped afterwards, so never point it at one you care about.
     sqlite_url = f"sqlite:///{tmp_path / 'test.db'}"
-    return Settings(
-        _env_file=None,
-        app_name="test-app",
-        database_url=os.getenv("TEST_DATABASE_URL", sqlite_url),
-        cors_origins=["https://frontend.example"],
-    )
+    database_url = os.getenv("TEST_DATABASE_URL", sqlite_url)
+    monkeypatch.setenv("DATABASE_URL", database_url)
+
+
+@pytest.fixture
+def settings() -> Settings:
+    return Settings(_env_file=None)
 
 
 @pytest.fixture

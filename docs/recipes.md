@@ -9,7 +9,7 @@
 - [Remove Docker or CI](#remove-docker-or-ci)
 - [Where login, background jobs and caching fit](#where-login-background-jobs-and-caching-fit)
 
-Run `make check` after any of these.
+After any of these, run `make fix` to tidy up and then `make check`.
 
 ## Add a feature
 
@@ -70,7 +70,7 @@ This example removes `items`.
    ```
 
 2. Add it to `.env.example`, and set the value in `.env`. A setting without a
-   default also needs a test value in the `settings` fixture in
+   default also needs a test value in the `environment` fixture in
    `tests/conftest.py`.
 3. Read it in a feature's `dependencies.py`, and pass the service only what it
    needs:
@@ -108,7 +108,9 @@ The service accepts anything that has the methods listed in `ItemRepository`.
 
 1. Write a class with those methods, for example `FileItemRepository`, in the
    feature's `repository.py`. `InMemoryItemRepository` in
-   `tests/features/items/test_service.py` is a complete example.
+   `tests/features/items/test_service.py` shows the shape. Yours is created anew
+   for each request, so it must keep its data somewhere that lasts, such as a
+   file or another service.
 2. Return it in `dependencies.py`:
 
    ```python
@@ -130,8 +132,8 @@ or swap its storage and delete its `models.py`, `SqlItemRepository` and
    `lifespan=lifespan`.
 3. In `src/app/core/settings.py`, delete `database_url` and its validator. Delete
    the tests that mention it in `tests/core/test_settings.py`.
-4. In `tests/conftest.py`, delete `database_url` and the `Base` lines, and have
-   the `app` fixture `return create_app(settings)`.
+4. In `tests/conftest.py`, delete the lines about `database_url` and `Base`, and
+   have the `app` fixture `return create_app(settings)`.
 5. In `pyproject.toml`, delete the `[tool.alembic]` sections and `"migrations"`
    under `[tool.mypy]`. Then remove the libraries:
 
