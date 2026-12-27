@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+dist/
+
+# Environments and secrets
+.venv/
+.env
+
+# Local databases
+*.db
+*.db-journal
+
+# Tool caches
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
